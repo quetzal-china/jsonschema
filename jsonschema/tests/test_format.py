@@ -6,7 +6,7 @@ from unittest import TestCase
 
 from jsonschema import FormatChecker, ValidationError
 from jsonschema.exceptions import FormatError
-from jsonschema.validators import Draft4Validator
+from jsonschema.validators import Draft3Validator, Draft4Validator
 
 BOOM = ValueError("Boom!")
 BANG = ZeroDivisionError("Bang!")
@@ -89,3 +89,20 @@ class TestFormatChecker(TestCase):
             repr(checker),
             "<FormatChecker checkers=['bar', 'baz', 'foo']>",
         )
+
+
+class TestDraft3TimeFormat(TestCase):
+    def test_it_rejects_malformed_times(self):
+        checker = Draft3Validator.FORMAT_CHECKER
+        for instance in [
+            "1:2:3",  # unpadded components
+            "01:0\u0662:03",  # non-ASCII digit
+            "24:00:00",  # out of range hour
+            "01:02:03.5",  # fractional seconds
+            "01:02",  # missing seconds
+        ]:
+            self.assertFalse(checker.conforms(instance, "time"), instance)
+
+    def test_it_accepts_well_formed_times(self):
+        checker = Draft3Validator.FORMAT_CHECKER
+        self.assertTrue(checker.conforms("01:02:03", "time"))

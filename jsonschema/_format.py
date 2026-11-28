@@ -16,6 +16,7 @@ _FormatCheckCallable = Callable[[object], bool]
 _RaisesType = type[Exception] | tuple[type[Exception], ...]
 
 _RE_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$", re.ASCII)
+_RE_TIME = re.compile(r"^\d{2}:\d{2}:\d{2}$", re.ASCII)
 
 
 class FormatChecker:
@@ -442,7 +443,10 @@ def is_date(instance: object) -> bool:
 def is_draft3_time(instance: object) -> bool:
     if not isinstance(instance, str):
         return True
-    return bool(datetime.strptime(instance, "%H:%M:%S"))  # noqa: DTZ007
+    return bool(
+        _RE_TIME.fullmatch(instance)
+        and datetime.strptime(instance, "%H:%M:%S"),  # noqa: DTZ007
+    )
 
 
 with suppress(ImportError):
